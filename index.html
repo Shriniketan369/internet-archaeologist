@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Internet Archaeologist</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090A0A;--bg2:#111312;--pn:#171918;--bd:#292C29;--tx:#E8E9E4;--t2:#92958E;--gold:#B58B53;--or:#FF7438;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:var(--bg);color:var(--tx);font:13px Inter,system-ui,sans-serif;overflow:hidden}
+.m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--t2)}
+canvas{position:fixed;inset:0;display:block}
+#ui{position:fixed;inset:0;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);pointer-events:none}#ui>*{pointer-events:auto}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--bd);cursor:pointer;transition:.2s}button:hover{border-color:var(--gold);color:var(--or)}
+#top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;gap:16px;pointer-events:none}#top>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.14em;font-size:11px}.logo i{width:2px;height:2px}
+.on{color:var(--t2);font-weight:400;display:flex;align-items:center;gap:6px;margin-top:3px}.on b{width:5px;height:5px;background:var(--or);border-radius:50%;animation:p 2s infinite}@keyframes p{50%{opacity:.25}}
+#sw{position:relative;width:min(380px,36vw)}#q{width:100%;background:rgba(17,19,18,.82);border:1px solid var(--bd);color:var(--tx);padding:9px 74px 9px 12px;font:inherit;outline:0}#q:focus{border-color:var(--gold)}
+#cnt{position:absolute;right:10px;top:11px}#scan{position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--or)}#scan.go{animation:sc 1s ease-out}@keyframes sc{from{width:0;opacity:1}to{width:100%;opacity:0}}
+#res{position:absolute;top:100%;left:0;right:0;background:var(--pn);border:1px solid var(--bd);border-top:0;display:none}#res button{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--bd);padding:8px 12px;text-align:left}
+nav{display:flex;gap:18px;align-items:center}nav button{border:0;padding:4px 0;font-size:10px}
+#chips{position:absolute;top:66px;left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 22px}
+.c{padding:5px 9px;background:rgba(17,19,18,.7)}.c.a{border-color:var(--or);color:var(--or)}.c.g{border-color:var(--gold);color:var(--gold)}
+#bl{position:absolute;left:22px;bottom:20px;display:grid;gap:5px}#bl b{color:var(--tx);font-weight:500}
+#br{position:absolute;right:22px;bottom:20px;display:flex;gap:6px;transition:right .35s}
+#br button{width:32px;height:32px;display:grid;place-items:center;background:rgba(17,19,18,.7)}#br button.a{color:var(--or);border-color:var(--or)}svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4}
+#tip{position:fixed;pointer-events:none!important;background:var(--pn);border:1px solid var(--bd);padding:7px 10px;opacity:0;transition:opacity .15s;transform:translate(14px,14px)}
+.side{position:absolute;top:104px;right:22px;bottom:70px;width:340px;max-width:calc(100% - 44px);background:rgba(23,25,24,.9);backdrop-filter:blur(8px);border:1px solid var(--bd);padding:20px;overflow:auto;transform:translateX(120%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}.side.open{transform:none}
+.side h2{font-size:20px;font-weight:500;margin:6px 0 2px}.side a{color:var(--gold);text-decoration:none;font-family:"JetBrains Mono",monospace;font-size:11px}
+.side p{color:var(--t2);line-height:1.55;margin:6px 0 14px}.row{display:flex;justify-content:space-between;border-top:1px solid var(--bd);padding:8px 0}.row span:last-child{color:var(--tx)}
+.why{border-left:2px solid var(--or);padding-left:10px;color:var(--tx)!important}.rl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}.rl button{padding:4px 8px;font-size:11px}
+.act{display:flex;gap:8px}.act button{flex:1;padding:10px;font-size:10px}.act .p{background:var(--or);color:#090A0A;border-color:var(--or)}.act .p:hover{background:var(--gold);border-color:var(--gold);color:#090A0A}
+#x{position:absolute;top:14px;right:16px;border:0}#col .it{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--bd);cursor:pointer}#col .it:hover{color:var(--or)}
+#load{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;gap:14px;text-align:center;transition:opacity .8s;z-index:9}#load i{display:block;height:1px;background:var(--bd);position:relative;overflow:hidden;width:180px;margin:auto}#load i:after{content:"";position:absolute;inset:0;background:var(--or);animation:ld 1.3s ease-in-out infinite}@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#fb{display:none;position:absolute;inset:110px 22px 60px;overflow:auto;columns:240px;gap:8px}#fb button{display:block;width:100%;margin-bottom:8px;padding:12px;text-align:left;background:var(--pn)}
+@media(max-width:760px){nav{display:none}#sw{width:60vw}#top{padding:12px}#chips{top:56px;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}.side{top:auto;height:58%;right:10px;left:10px;width:auto;max-width:none;bottom:60px;transform:translateY(130%)}#bl div:nth-child(3){display:none}}
+</style></head><body>
+<div id="load"><div class="logo" style="justify-content:center">INTERNET ARCHAEOLOGIST</div><i></i><div class="m">Indexing the unknown</div></div>
+<div id="ui">
+<div id="top"><div><div class="logo"><svg viewBox="0 0 16 16" style="width:18px;height:18px;color:var(--or)"><circle cx="8" cy="8" r="6"/><path d="M8 2v12M2 8h12" stroke-width=".8"/></svg>INTERNET ARCHAEOLOGIST</div><div class="m on"><b></b>System online</div></div>
+<div id="sw"><input id="q" placeholder="Search the unknown..." autocomplete="off"><span id="cnt" class="m"></span><div id="scan"></div><div id="res"></div></div>
+<nav class="m"><button id="nE">Explore</button><button id="nC">Collection</button><button id="nA">About</button><button id="nS" title="Sound"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg></button></nav></div>
+<div id="chips" class="m"></div><div id="fb"></div>
+<div id="bl" class="m"><div>Discoveries: <b id="sD"></b></div><div>Connections: <b id="sC"></b></div><div>Current sector: <b id="sS">Internet</b></div></div>
+<div id="br"><button id="bF" title="Focus mode" class="m"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3"/></svg></button><button id="bM" title="Sound off"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5"/></svg></button><button id="zi"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button><button id="zo"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg></button><button id="rs" title="Reset camera"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3"/></svg></button><button id="fs" title="Fullscreen"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
+<div id="pn" class="side"></div>
+<div id="col" class="side"></div>
+<div id="ab" class="side"><button id="x" class="m">Close</button><div class="m">About</div><h2>Internet Archaeologist</h2><p>A spatial map of forgotten, strange and creative corners of the web. This version explores a curated seed dataset of 32 sites; nothing is crawled live. The discovery module is isolated so a real search API or AI service can replace it.</p><p class="m">Drag: orbit · Shift/right-drag: pan · Scroll: zoom · Click: focus</p></div>
+</div><div id="tip" class="m"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),CATS={F:"Forgotten Web",X:"Experimental",C:"Creative",S:"Strange & Unusual",O:"Open Source",D:"Digital Art",H:"Internet History"},K=Object.keys(CATS);
+const D=[
+[`Internet Archive`,`https://archive.org`,"H",1996,`Nonprofit library of the web, with billions of archived pages, books and media.`,`Its Wayback Machine has been saving snapshots of web pages since 1996.`,[1,8,20,26],`archive history library hidden gem`],
+[`Space Jam (1996)`,`https://www.spacejam.com/1996/`,"F",1996,`The original promo site for the film, still online in its first form.`,`Built as a film tie-in, it has outlived most of its era’s sites unchanged.`,[0,2,11],`forgotten 90s film weird`],
+[`Zombo.com`,`https://zombo.com`,"S",1999,`A surreal welcome page that insists you can do anything.`,`Launched in 1999, it became a durable piece of early internet absurdism.`,[1,3,4,29],`weird strange absurd flash`],
+[`Hampster Dance`,`https://hamster.dance`,"H",1998,`Rows of dancing animated hamsters on a looping song.`,`A cult classic of early viral web culture.`,[2,4,10],`history meme 90s animated`],
+[`Million Dollar Homepage`,`https://www.milliondollarhomepage.com`,"H",2005,`A grid of a million pixels, each sold for one dollar.`,`A student’s experiment in 2005 that went on to sell out its pixels.`,[3,5,0],`history ads experiment`],
+[`Cameron’s World`,`https://www.cameronsworld.net`,"F",2015,`A collage built from 1990s GeoCities pages.`,`It reassembles scraps of a lost era of personal web pages.`,[1,6,7,25],`forgotten geocities nostalgia art`],
+[`Neocities`,`https://neocities.org`,"C",2013,`Free hosting that revives the spirit of personal homepages.`,`A modern answer to GeoCities, built for handmade sites.`,[5,7,9],`creative hosting personal tools`],
+[`Wiby`,`https://wiby.me`,"F",2017,`A search engine for old-style, lightweight web pages.`,`Its surprise button drops you onto a random simple site.`,[6,8,5],`forgotten search small web hidden gem`],
+[`Marginalia Search`,`https://search.marginalia.nu`,"O",2021,`An independent search engine favouring non-commercial, small sites.`,`Surfaces the texture of the web that big engines bury.`,[7,0,9],`open source search small web hidden gem`],
+[`Deep Sea`,`https://neal.fun/deep-sea/`,"C",2021,`Scroll down through the ocean and meet what lives at each depth.`,`A simple scroll turns into a sense of crushing scale.`,[6,10,14],`creative interactive ocean tool`],
+[`Pointer Pointer`,`https://pointerpointer.com`,"S",2010,`Shows a photo of someone pointing at wherever your cursor is.`,`Hundreds of photos taken to match every cursor position.`,[3,11,9],`weird strange fun`],
+[`The Useless Web`,`https://theuselessweb.com`,"S",2010,`A button that sends you to a random pointless website.`,`A tribute to the internet’s joyfully useless side.`,[10,1,2,30],`weird random useless`],
+[`Radio Garden`,`https://radio.garden`,"X",2016,`Spin a 3D globe and tune into live radio from anywhere.`,`Turns the planet into a dial.`,[13,9,15],`experimental radio globe`],
+[`WindowSwap`,`https://www.window-swap.com`,"X",2020,`Look out of a stranger’s window somewhere in the world.`,`Born in lockdown as a way to travel without leaving home.`,[12,14],`experimental calm travel`],
+[`A Soft Murmur`,`https://asoftmurmur.com`,"C",2011,`Mix rain, waves, wind and other ambient sounds.`,`A tiny mixing desk for focus and sleep.`,[13,9,12],`creative sound tool ambient`],
+[`Poolside FM`,`https://poolside.fm`,"X",0,`A sunny retro radio with an old-computer interface.`,`A vibe-first station that doubles as a design piece.`,[12,16,19],`experimental music design`],
+[`Shadertoy`,`https://www.shadertoy.com`,"D",2013,`Write and share GPU shaders live in your browser.`,`Tiny programs that render stunning scenes from pure math.`,[17,18,15],`digital art code shaders creative tool`],
+[`Dwitter`,`https://www.dwitter.net`,"D",2018,`A community making animations in 140 characters of JavaScript.`,`Constraint becomes the art form.`,[16,18],`digital art code creative experimental`],
+[`Explorable Explanations (ncase.me)`,`https://ncase.me`,"C",2014,`Nicky Case’s interactive essays and games that teach ideas.`,`A pioneer of playable explanations.`,[16,19,9],`creative learning games tool`],
+[`Ishkur’s Guide to Electronic Music`,`https://music.ishkur.com`,"X",2000,`An interactive map of electronic music genres with samples.`,`A huge hand-built genealogy of a whole musical world.`,[15,20,18],`experimental music history map`],
+[`textfiles.com`,`http://www.textfiles.com`,"H",1998,`Jason Scott’s archive of text files from the BBS era.`,`Preserves the writing of a dial-up underground.`,[0,21,22],`history bbs archive forgotten hidden gem`],
+[`SDF Public Access Unix`,`https://sdf.org`,"O",1987,`A long-running public Unix system with shell accounts.`,`Running since 1987, making it one of the web’s old guard.`,[20,22,8],`open source unix retro community`],
+[`Project Gutenberg`,`https://www.gutenberg.org`,"O",1971,`A free library of public-domain ebooks.`,`Founded in 1971 by Michael Hart, it predates the web.`,[20,0,23],`open source books library history`],
+[`OpenStreetMap`,`https://www.openstreetmap.org`,"O",2004,`A collaboratively edited map of the world.`,`Built by volunteers rather than a single company.`,[22,21,8],`open source maps community tool`],
+[`Lost Media Wiki`,`https://lostmediawiki.com`,"F",0,`A wiki hunting missing films, shows, games and recordings.`,`Treats the loss of media like an unsolved case.`,[1,0,25],`forgotten lost mystery wiki`],
+[`Web Design Museum`,`https://www.webdesignmuseum.org`,"H",0,`A gallery of old websites and browsers.`,`Lets you watch web design change era by era.`,[24,5,0],`history design museum nostalgia`],
+[`Rhizome ArtBase`,`https://artbase.rhizome.org`,"D",1999,`An online archive of net art.`,`Preserves art that only exists in a browser.`,[27,28,6],`digital art archive experimental`],
+[`The Public Domain Review`,`https://publicdomainreview.org`,"D",2011,`Essays and images from the public domain.`,`Rare visuals and curiosities, free to reuse.`,[26,22,0],`digital art history essays hidden gem`],
+[`Museum of Endangered Sounds`,`https://savethesounds.info`,"F",0,`A playable archive of sounds from obsolete technology.`,`Dial-up and floppy-drive noises, preserved like species.`,[26,29,3],`forgotten sound nostalgia`],
+[`Ling’s Cars`,`https://www.lingscars.com`,"S",0,`A deliberately loud, chaotic car-leasing website.`,`Proof that a business site can be pure personality.`,[2,28,11],`strange weird loud`],
+[`Hacker Typer`,`https://hackertyper.net`,"S",0,`Mash the keyboard and look like you’re hacking.`,`Type anything and code scrolls out.`,[11,31,10],`strange fun tool`],
+[`Internet Arcade`,`https://archive.org/details/internetarcade`,"H",0,`Classic arcade games playable in your browser.`,`Hundreds of cabinets emulated and preserved.`,[0,30,1],`history games retro archive`]
+];
+function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rnd(11),N=D.map((d,i)=>{const c=K.indexOf(d[2]),a=c/7*Math.PI*2;return{i,name:d[0],url:d[1],cat:d[2],year:d[3],desc:d[4],fact:d[5],rel:d[6],tags:d[7],p:[Math.cos(a)*9+(R()-.5)*8,(c%3-1)*3.5+(R()-.5)*5,Math.sin(a)*9+(R()-.5)*8]}});
+const adj=N.map(()=>new Set()),E=[];N.forEach(n=>n.rel.forEach(j=>{if(!adj[n.i].has(j)){adj[n.i].add(j);adj[j].add(n.i);E.push([n.i,j])}}));
+/* Discovery engine: swap this object for a real search API / AI service later. */
+const Discovery={search(q,cat){const ts=q.trim().toLowerCase().split(/\s+/).filter(Boolean);return N.filter(n=>(!cat||n.cat===cat)&&ts.every(t=>(n.name+" "+n.desc+" "+n.tags+" "+CATS[n.cat]+" "+n.fact).toLowerCase().includes(t))).map(n=>n.i)},random(not){let i;do i=Math.floor(Math.random()*N.length);while(i===not);return i}};
+let sel=-1,q="",cat="",focus=false,sound=false,M=null,hov=-1,saved=new Set;
+try{saved=new Set(JSON.parse(localStorage.getItem("ia_saved")||"[]"));sound=localStorage.getItem("ia_snd")==="1"}catch(e){}
+const store=()=>{try{localStorage.setItem("ia_saved",JSON.stringify([...saved]));localStorage.setItem("ia_snd",sound?"1":"0")}catch(e){}};
+let ac;const beep=(f=520,d=.07)=>{if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.025;g.gain.exponentialRampToValueAtTime(1e-4,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const chips=$("#chips");chips.innerHTML=K.map(k=>`<button class="c" data-k="${k}">${CATS[k]}</button>`).join("")+`<button class="c g" id="rnd">Random discovery</button>`;
+$("#sD").textContent=N.length;$("#sC").textContent=E.length;
+
+/* 3D */
+let ok=false,scene,cam,ren,cores=[],nodes=[],base,hot,pts,ring,scanT=1;
+const cur={th:.6,ph:1.25,r:30,t:null},goal={th:.6,ph:1.25,r:30,t:null};let idle=0;
+try{
+ const cv=document.createElement("canvas");if(!(cv.getContext("webgl")||cv.getContext("experimental-webgl"))||!window.THREE)throw 0;
+ const T=THREE;ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);document.body.insertBefore(ren.domElement,$("#ui"));
+ scene=new T.Scene();scene.background=new T.Color(0x090A0A);scene.fog=new T.Fog(0x090A0A,24,70);cam=new T.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);
+ cur.t=new T.Vector3();goal.t=new T.Vector3();
+ scene.add(new T.AmbientLight(0x8a8a84,.5));const dl=new T.DirectionalLight(0xE8E9E4,.8);dl.position.set(6,12,8);scene.add(dl);const pl=new T.PointLight(0xFF7438,.8,40);scene.add(pl);
+ const G=[new T.OctahedronGeometry(.34),new T.IcosahedronGeometry(.3),new T.BoxGeometry(.4,.4,.4),new T.TetrahedronGeometry(.4),new T.DodecahedronGeometry(.3),new T.CylinderGeometry(.2,.2,.45,6),new T.TorusGeometry(.22,.07,8,16)];
+ const RG=new T.TorusGeometry(.62,.012,6,64),HG=new T.SphereGeometry(.75,8,8),HM=new T.MeshBasicMaterial({visible:false});
+ const C={base:new T.Color(0x6a6d66),dim:new T.Color(0x1d1f1d),rel:new T.Color(0xB58B53),match:new T.Color(0xB58B53),sel:new T.Color(0xFF7438)};
+ N.forEach(n=>{const g=new T.Group();g.position.fromArray(n.p);n.v=new T.Vector3().fromArray(n.p);
+  n.mat=new T.MeshStandardMaterial({color:0x181a18,emissive:0x6a6d66,emissiveIntensity:.6,roughness:.5,metalness:.6,flatShading:true});
+  n.core=new T.Mesh(G[K.indexOf(n.cat)],n.mat);n.rm=new T.MeshBasicMaterial({color:0x6a6d66,transparent:true,opacity:.3});n.ring=new T.Mesh(RG,n.rm);n.ring.rotation.x=Math.PI/2.4;
+  const h=new T.Mesh(HG,HM);h.userData.i=n.i;cores.push(h);g.add(n.core,n.ring,h);n.g=g;n.col=C.base.clone();n.tc=C.base;n.s=1;n.ts=1;n.ro=.3;n.rt=.3;scene.add(g)});
+ const lm=(c,o)=>new T.LineBasicMaterial({color:c,transparent:true,opacity:o});base=new T.LineSegments(new T.BufferGeometry(),lm(0x4a4d48,.45));hot=new T.LineSegments(new T.BufferGeometry(),lm(0xFF7438,.9));scene.add(base,hot);
+ pts=new T.Points(new T.BufferGeometry().setAttribute("position",new T.BufferAttribute(new Float32Array(36),3)),new T.PointsMaterial({color:0xFFB27A,size:.14}));pts.frustumCulled=false;scene.add(pts);
+ const dp=new Float32Array(240);for(let i=0;i<240;i++)dp[i]=(R()-.5)*60;scene.add(new T.Points(new T.BufferGeometry().setAttribute("position",new T.BufferAttribute(dp,3)),new T.PointsMaterial({color:0x4a4d48,size:.05})));
+ [8,14,21].forEach(r=>{const m=new T.Mesh(new T.RingGeometry(r-.01,r,96),new T.MeshBasicMaterial({color:0x292C29,side:2,transparent:true,opacity:.6}));m.rotation.x=-Math.PI/2;m.position.y=-8;scene.add(m)});
+ ring=new T.Mesh(new T.RingGeometry(.985,1,96),new T.MeshBasicMaterial({color:0xFF7438,transparent:true,opacity:0,side:2}));ring.rotation.x=-Math.PI/2;scene.add(ring);
+ const rc=new T.Raycaster(),ndc=new T.Vector2();let hotE=[];
+ function pick(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(ndc,cam);const h=rc.intersectObjects(cores).find(x=>N[x.object.userData.i].s>.3);return h?h.object.userData.i:-1}
+ const lines=()=>{const b=[],h=[];hotE=[];E.forEach(([a,c])=>{if(N[a].hid||N[c].hid)return;if(a===sel||c===sel){h.push(...N[a].p,...N[c].p);hotE.push(a===sel?[a,c]:[c,a])}else b.push(...N[a].p,...N[c].p)});
+  base.geometry.setAttribute("position",new T.Float32BufferAttribute(b,3));hot.geometry.setAttribute("position",new T.Float32BufferAttribute(h,3));pts.geometry.setDrawRange(0,hotE.length)};
+ window.__tone=()=>{N.forEach(n=>{const t=n.i===sel?"sel":sel>=0&&adj[sel].has(n.i)?"rel":M?(M.has(n.i)?"match":"dim"):sel>=0?"dim":"base";n.tc=C[t];n.ts=n.hid?0:n.i===sel?1.5:t==="dim"?.8:1;n.rt=t==="dim"?.08:t==="base"?.3:.9;n.t=t});lines()};
+ const el=ren.domElement,P=new Map();let moved=0,lastD=0;
+ el.addEventListener("contextmenu",e=>e.preventDefault());
+ el.addEventListener("pointerdown",e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=0;idle=0;tip.style.opacity=0});
+ el.addEventListener("pointermove",e=>{idle=0;if(!P.has(e.pointerId)){const i=pick(e);if(i!==hov){hov=i;if(i>=0)beep(700,.03)}el.style.cursor=i>=0?"pointer":"grab";if(i>=0){tip.innerHTML=`<div style="color:var(--tx);font:500 12px Inter">${N[i].name}</div>${CATS[N[i].cat]} · ${N[i].url.replace(/^https?:\/\/(www\.)?/,"").slice(0,28)}`;tip.style.left=e.clientX+"px";tip.style.top=e.clientY+"px"}tip.style.opacity=i>=0?1:0;return}
+  const o=P.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+  if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastD)goal.r=Math.min(60,Math.max(3,goal.r*lastD/d));lastD=d}
+  else if(e.shiftKey||e.buttons===2){const k=goal.r*.0016;goal.t.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrix,0),-dx*k).addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrix,1),dy*k)}
+  else{goal.th-=dx*.006;goal.ph=Math.min(3,Math.max(.15,goal.ph-dy*.006))}});
+ el.addEventListener("pointerup",e=>{P.delete(e.pointerId);lastD=0;if(moved<5&&!P.size){const i=pick(e);i>=0?select(i):0}});
+ el.addEventListener("wheel",e=>{e.preventDefault();goal.r=Math.min(60,Math.max(3,goal.r*(1+e.deltaY*.0012)));idle=0},{passive:false});
+ addEventListener("resize",()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+ const clk=new T.Clock(),tmp=new T.Vector3();let time=0;
+ (function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05);time+=dt;idle+=dt;if(idle>6)goal.th+=dt*.04;
+  const k=1-Math.pow(.001,dt);cur.th+=(goal.th-cur.th)*k;cur.ph+=(goal.ph-cur.ph)*k;cur.r+=(goal.r-cur.r)*k;cur.t.lerp(goal.t,k);
+  cam.position.set(cur.t.x+cur.r*Math.sin(cur.ph)*Math.sin(cur.th),cur.t.y+cur.r*Math.cos(cur.ph),cur.t.z+cur.r*Math.sin(cur.ph)*Math.cos(cur.th));cam.lookAt(cur.t);
+  const kk=1-Math.pow(.003,dt);
+  N.forEach(n=>{n.col.lerp(n.tc,kk);n.mat.emissive.copy(n.col);n.rm.color.copy(n.col);n.s+=((n.ts*(n.i===hov?1.25:1))-n.s)*kk;n.ro+=(n.rt-n.ro)*kk;n.rm.opacity=n.ro;
+   n.g.scale.setScalar(Math.max(n.s,.001));n.g.visible=n.s>.01;n.core.rotation.y+=dt*.5;n.core.rotation.x+=dt*.2;n.ring.rotation.z+=dt*(n.i===sel?1.2:.25);n.g.position.y=n.p[1]+Math.sin(time*.6+n.i)*.12;n.mat.emissiveIntensity=n.i===sel?1.1:n.t==="dim"?.3:.6});
+  hotE.forEach((e,j)=>{const a=N[e[0]].v,b=N[e[1]].v,f=(time*.35+j*.17)%1;tmp.lerpVectors(a,b,f);pts.geometry.attributes.position.setXYZ(j,tmp.x,tmp.y,tmp.z)});pts.geometry.attributes.position.needsUpdate=true;
+  pl.position.copy(cur.t);if(scanT<1){scanT+=dt/1.3;ring.position.copy(cur.t);ring.scale.setScalar(1+scanT*20);ring.material.opacity=(1-scanT)*.45}else ring.material.opacity=0;
+  ren.render(scene,cam)})();
+ ok=true;
+}catch(e){ok=false}
+
+/* UI */
+const tip=$("#tip"),pn=$("#pn"),col=$("#col"),ab=$("#ab"),panels=[pn,col,ab];
+const sweep=()=>{const s=$("#scan");s.classList.remove("go");void s.offsetWidth;s.classList.add("go");scanT=0;beep(360,.12)};
+function openP(p){panels.forEach(x=>x!==p&&x.classList.remove("open"));p&&p.classList.add("open");$("#br").style.right=window.innerWidth>760&&p?"382px":"22px"}
+function fly(i,r=7){if(!ok)return;goal.t.copy(N[i].v);goal.r=r}
+function select(i){sel=i;hov=-1;if(ok){fly(i);window.__tone()}beep(520);renderP();refresh()}
+function renderP(){if(sel<0){openP(null);return}const n=N[sel],s=saved.has(n.i);
+ pn.innerHTML=`<button id="x" class="m" data-a="close">Close</button><div class="m">${CATS[n.cat]} · Briefing</div><h2>${n.name}</h2><a href="${n.url}" target="_blank" rel="noopener">${n.url.replace(/^https?:\/\//,"")}</a><p>${n.desc}</p>
+ <div class="row m"><span>Category</span><span>${CATS[n.cat]}</span></div><div class="row m"><span>Established</span><span>${n.year||"Unknown"}</span></div>
+ <div class="m" style="margin-top:14px">Why it is interesting</div><p class="why">${n.fact}</p><div class="m">Related</div><div class="rl">${[...adj[n.i]].map(j=>`<button data-r="${j}">${N[j].name}</button>`).join("")}</div>
+ <div class="act m"><button data-a="save">${s?"Saved ✓":"Save discovery"}</button><button class="p" data-a="open">Open website</button></div>`;openP(pn)}
+pn.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.r)select(+b.dataset.r);else if(b.dataset.a==="close"){sel=-1;refresh();renderP();if(ok)goal.t.set(0,0,0),goal.r=30}else if(b.dataset.a==="save"){saved.has(sel)?saved.delete(sel):saved.add(sel);store();renderP();beep(640)}else if(b.dataset.a==="open")window.open(N[sel].url,"_blank","noopener")});
+ab.addEventListener("click",e=>e.target.closest("#x")&&openP(null));
+function renderC(){col.innerHTML=`<button id="x" class="m" style="top:14px;right:16px;position:absolute;border:0">Close</button><div class="m">Collection · ${saved.size}</div><h2>Saved discoveries</h2>${saved.size?[...saved].map(i=>`<div class="it" data-i="${i}"><span>${N[i].name}</span><span class="m">${CATS[N[i].cat]}</span></div>`).join(""):`<p>Nothing saved yet. Open a node and choose Save discovery.</p>`}`}
+col.addEventListener("click",e=>{if(e.target.closest("#x"))return openP(null);const r=e.target.closest(".it");if(r)select(+r.dataset.i)});
+function refresh(){const act=q||cat;M=act?new Set(Discovery.search(q,cat)):null;N.forEach(n=>n.hid=focus&&sel>=0&&n.i!==sel&&!adj[sel].has(n.i));
+ chips.querySelectorAll("[data-k]").forEach(b=>b.classList.toggle("a",b.dataset.k===cat));$("#bF").classList.toggle("a",focus);$("#bM").classList.toggle("a",sound);$("#cnt").textContent=M?M.size+" found":"";$("#sS").textContent=cat?CATS[cat]:"Internet";
+ if(ok)window.__tone();else drawFB()}
+function drawFB(){const f=$("#fb");f.style.display="block";f.innerHTML=N.filter(n=>!M||M.has(n.i)).map(n=>`<button data-i="${n.i}"><b>${n.name}</b><br><span class="m">${CATS[n.cat]}</span></button>`).join("")}
+$("#fb").addEventListener("click",e=>{const b=e.target.closest("button");b&&select(+b.dataset.i)});
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="rnd")return rand();cat=cat===b.dataset.k?"":b.dataset.k;sweep();refresh();beep(440)});
+function rand(){const i=Discovery.random(sel);sweep();select(i)}
+const qi=$("#q"),res=$("#res");let tm;
+qi.addEventListener("input",()=>{q=qi.value;clearTimeout(tm);tm=setTimeout(()=>{sweep();refresh();const r=q?Discovery.search(q,cat).slice(0,5):[];res.style.display=r.length?"block":"none";res.innerHTML=r.map(i=>`<button class="m" data-i="${i}"><span style="color:var(--tx)">${N[i].name}</span><span>${CATS[N[i].cat]}</span></button>`).join("")},180)});
+qi.addEventListener("keydown",e=>{if(e.key==="Enter"){const r=Discovery.search(q,cat);if(r.length){select(r[0]);res.style.display="none"}}if(e.key==="Escape"){qi.value="";q="";res.style.display="none";refresh()}});
+res.addEventListener("click",e=>{const b=e.target.closest("button");if(b){select(+b.dataset.i);res.style.display="none"}});
+$("#nE").onclick=()=>{q=cat="";qi.value="";focus=false;sel=-1;renderP();refresh();reset()};
+$("#nC").onclick=()=>{renderC();openP(col)};$("#nA").onclick=()=>openP(ab);
+const tg=()=>{sound=!sound;store();refresh();beep(600)};$("#nS").onclick=tg;$("#bM").onclick=tg;
+$("#bF").onclick=()=>{if(sel<0&&!focus){rand()}focus=!focus;refresh();if(ok&&sel>=0)fly(sel,focus?6:7)};
+const reset=()=>{if(!ok)return;goal.th=.6;goal.ph=1.25;goal.r=30;goal.t.set(0,0,0);idle=0};
+$("#zi").onclick=()=>{goal.r=Math.max(3,goal.r*.75)};$("#zo").onclick=()=>{goal.r=Math.min(60,goal.r*1.33)};$("#rs").onclick=reset;
+$("#fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.activeElement!==qi){sel=-1;renderP();refresh()}});
+if(!ok)document.querySelectorAll("#zi,#zo,#rs").forEach(b=>b.style.display="none");
+refresh();renderC();setTimeout(()=>{const l=$("#load");l.style.opacity=0;setTimeout(()=>l.remove(),900)},1500);
+})();
+</script></body></html>
